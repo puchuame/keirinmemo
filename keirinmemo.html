@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>競輪選手メモ</title>
+
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      background: #f5f5f5;
+    }
+
+    h1 {
+      text-align: center;
+      padding: 15px;
+      background: #222;
+      color: #fff;
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .box {
+      background: #fff;
+      padding: 15px;
+      margin: 10px;
+      border-radius: 12px;
+    }
+
+    input, textarea {
+      width: 100%;
+      font-size: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+    }
+
+    textarea {
+      height: 80px;
+    }
+
+    button {
+      font-size: 16px;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+    }
+
+    .save-btn {
+      width: 100%;
+      font-size: 18px;
+      background: #e60012;
+      color: #fff;
+    }
+
+    .card {
+      background: #fff;
+      margin: 10px;
+      padding: 15px;
+      border-radius: 12px;
+    }
+
+    .name {
+      font-weight: bold;
+      font-size: 18px;
+      margin-bottom: 5px;
+    }
+
+    .btn-area {
+      margin-top: 10px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .edit {
+      background: #555;
+      color: #fff;
+      flex: 1;
+    }
+
+    .delete {
+      background: #aaa;
+      color: #000;
+      flex: 1;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>競輪選手メモ</h1>
+
+<div class="box">
+  <input id="name" placeholder="選手名">
+  <textarea id="feature" placeholder="特徴"></textarea>
+  <button class="save-btn" onclick="saveMemo()">保存</button>
+</div>
+
+<div class="box">
+  <input id="search" placeholder="検索（名前・特徴）" oninput="searchMemo()">
+</div>
+
+<div id="list"></div>
+
+<script>
+  let memos = JSON.parse(localStorage.getItem("memos")) || [];
+  let editIndex = null;
+
+  function render(list) {
+    const area = document.getElementById("list");
+    area.innerHTML = "";
+
+    list.forEach((m, i) => {
+      const div = document.createElement("div");
+      div.className = "card";
+      div.innerHTML = `
+        <div class="name">${m.name}</div>
+        <div>${m.feature}</div>
+        <div class="btn-area">
+          <button class="edit" onclick="editMemo(${i})">編集</button>
+          <button class="delete" onclick="deleteMemo(${i})">削除</button>
+        </div>
+      `;
+      area.appendChild(div);
+    });
+  }
+
+  function saveMemo() {
+    const name = document.getElementById("name").value.trim();
+    const feature = document.getElementById("feature").value.trim();
+    if (!name || !feature) return;
+
+    if (editIndex === null) {
+      memos.push({ name, feature });
+    } else {
+      memos[editIndex] = { name, feature };
+      editIndex = null;
+    }
+
+    localStorage.setItem("memos", JSON.stringify(memos));
+    document.getElementById("name").value = "";
+    document.getElementById("feature").value = "";
+    render(memos);
+  }
+
+  function editMemo(index) {
+    document.getElementById("name").value = memos[index].name;
+    document.getElementById("feature").value = memos[index].feature;
+    editIndex = index;
+  }
+
+  function deleteMemo(index) {
+    if (!confirm("削除しますか？")) return;
+    memos.splice(index, 1);
+    localStorage.setItem("memos", JSON.stringify(memos));
+    render(memos);
+  }
+
+  function searchMemo() {
+    const key = document.getElementById("search").value;
+    const result = memos.filter(m =>
+      m.name.includes(key) || m.feature.includes(key)
+    );
+    render(result);
+  }
+
+  render(memos);
+</script>
+
+</body>
+</html>
